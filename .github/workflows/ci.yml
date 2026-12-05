@@ -45,15 +45,10 @@ jobs:
               {owner, repo, issue_number}
             );
             const old = comments.find(c => c.body.includes(marker));
-
             if (old) {
-              await github.rest.issues.updateComment({
-                owner, repo, comment_id: old.id, body
-              });
+              await github.rest.issues.updateComment({owner, repo, comment_id: old.id, body});
             } else {
-              await github.rest.issues.createComment({
-                owner, repo, issue_number, body
-              });
+              await github.rest.issues.createComment({owner, repo, issue_number, body});
             }
 
   test:
@@ -104,7 +99,6 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-
     steps:
       - uses: actions/checkout@v4
 
@@ -113,9 +107,9 @@ jobs:
           python-version: "3.12"
 
       - run: pip install -r requirements.txt
-
-      - name: Run controlled HIGH-risk demonstration
-        run: python ml/high_risk_demo.py
+      - run: python ml/generate_history.py
+      - run: python ml/train.py
+      - run: python ml/high_risk_demo.py
 
       - name: Add demo to workflow summary
         run: cat high_risk_demo_comment.md >> "$GITHUB_STEP_SUMMARY"
@@ -127,17 +121,13 @@ jobs:
             const marker = '<!-- controlled-high-risk-demo -->';
             const body = marker + '\n' +
               fs.readFileSync('high_risk_demo_comment.md', 'utf8');
-
             const {owner, repo} = context.repo;
             const issue_number = context.issue.number;
-
             const comments = await github.paginate(
               github.rest.issues.listComments,
               {owner, repo, issue_number}
             );
-
             const old = comments.find(c => c.body.includes(marker));
-
             if (old) {
               await github.rest.issues.updateComment({
                 owner, repo, comment_id: old.id, body
